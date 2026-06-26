@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test bo'yicha qidiruv</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --text: #141413;
+      --text-secondary: #73726c;
+      --border: #e8e6e1;
+      --border-hover: #d4d2cc;
+      --accent: #c96442;
+      --accent-hover: #b85638;
+      --accent-soft: rgba(201, 100, 66, 0.08);
+      --accent-muted: rgba(201, 100, 66, 0.14);
+      --success: #2f6f4e;
+      --success-soft: #eef5f0;
+      --success-border: #c5dcc9;
+      --highlight: rgba(201, 100, 66, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
+      --shadow-md: 0 4px 16px rgba(20, 20, 19, 0.06);
+      --font: "Segoe UI", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.01em;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .screen.active { display: flex; }
+
+    /* ── Search Screen ── */
+    #search-screen {
+      padding: 2.5rem 1.5rem 3rem;
+      align-items: center;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 640px;
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-top: clamp(2rem, 10vh, 5rem);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.375rem, 3.5vw, 1.75rem);
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 1.75rem;
+      letter-spacing: -0.025em;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.875rem 1rem 0.875rem 2.75rem;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      font-weight: 400;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md), 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+      width: 1rem;
+      height: 1rem;
+      opacity: 0.55;
+    }
+
+    .search-icon svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .status-bar {
+      width: 100%;
+      max-width: 640px;
+      margin-top: 0.625rem;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      text-align: center;
+      min-height: 1.125rem;
+    }
+
+    .results {
+      width: 100%;
+      max-width: 640px;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem 1rem;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text);
+      text-align: left;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card:active {
+      background: var(--accent-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 2.5rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    /* ── Answer Screen ── */
+    #answer-screen {
+      padding: 2.5rem 1.5rem 6.5rem;
+      align-items: center;
+    }
+
+    .answer-content {
+      width: 100%;
+      max-width: 640px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: clamp(1.5rem, 8vh, 4rem);
+    }
+
+    .badge {
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.125rem;
+      line-height: 1.6;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .badge-question {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .badge-answer {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .badge-label {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .badge-answer .badge-label {
+      color: var(--success);
+      opacity: 0.7;
+    }
+
+    .back-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1.25rem 1.5rem 1.75rem;
+      background: linear-gradient(to top, var(--bg) 65%, transparent);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-back {
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 2.75rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+      min-width: 160px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-back:hover {
+      background: #2a2a28;
+      border-color: #2a2a28;
+    }
+
+    .btn-back:active {
+      opacity: 0.85;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    mark {
+      background: var(--highlight);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading" class="loading">Загрузка вопросов…</div>
+
+  <div id="search-screen" class="screen">
+    <div class="hero">
+      <h1>Test bo'yicha qidiruv</h1>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="7" cy="7" r="4.5"/>
+            <path d="M10.5 10.5L14 14" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Savolni kiriting..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <div id="status-bar" class="status-bar"></div>
+    </div>
+    <div id="results" class="results"></div>
+  </div>
+
+  <div id="answer-screen" class="screen">
+    <div class="answer-content">
+      <div class="badge badge-question">
+        <span class="badge-label">Вопрос</span>
+        <span id="answer-question"></span>
+      </div>
+      <div class="badge badge-answer">
+        <span class="badge-label">Правильный ответ</span>
+        <span id="answer-correct"></span>
+      </div>
+    </div>
+    <div class="back-wrap">
+      <button id="btn-back" class="btn-back" type="button">Назад</button>
+    </div>
+  </div>
+
+  <script>
+    let allQuestions = [];
+    let filteredIndices = [];
+    let selectedIndex = -1;
+
+    const loadingEl = document.getElementById('loading');
+    const searchScreen = document.getElementById('search-screen');
+    const answerScreen = document.getElementById('answer-screen');
+    const searchInput = document.getElementById('search-input');
+    const statusBar = document.getElementById('status-bar');
+    const resultsEl = document.getElementById('results');
+    const answerQuestion = document.getElementById('answer-question');
+    const answerCorrect = document.getElementById('answer-correct');
+    const btnBack = document.getElementById('btn-back');
+
+    function statusLoaded() {
+      return allQuestions.length
+        ? `Bazada ${allQuestions.length} ta savollar mavjud`
+        : '';
+    }
+
+    function parseQuestions(text) {
+      const lines = text.split(/\r?\n/);
+      const questions = [];
+      let current = null;
+
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (!line) continue;
+
+        if (line.startsWith('?')) {
+          if (current) questions.push(current);
+          current = { question: line.slice(1).trim(), correct: '' };
+        } else if (line.startsWith('+') && current) {
+          current.correct = line.slice(1).trim();
+        }
+      }
+
+      if (current) questions.push(current);
+      return questions;
+    }
+
+    function showScreen(name) {
+      searchScreen.classList.toggle('active', name === 'search');
+      answerScreen.classList.toggle('active', name === 'answer');
+    }
+
+    function highlight(text, query) {
+      if (!query) return escapeHtml(text);
+      const lower = text.toLowerCase();
+      const q = query.toLowerCase();
+      let result = '';
+      let start = 0;
+      let pos = lower.indexOf(q);
+      while (pos !== -1) {
+        result += escapeHtml(text.slice(start, pos));
+        result += '<mark>' + escapeHtml(text.slice(pos, pos + q.length)) + '</mark>';
+        start = pos + q.length;
+        pos = lower.indexOf(q, start);
+      }
+      result += escapeHtml(text.slice(start));
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function runSearch() {
+      const query = searchInput.value.trim();
+
+      if (!query) {
+        filteredIndices = [];
+        resultsEl.innerHTML = '';
+        statusBar.textContent = statusLoaded();
+        return;
+      }
+
+      const q = query.toLowerCase();
+      filteredIndices = [];
+      for (let i = 0; i < allQuestions.length; i++) {
+        if (allQuestions[i].question.toLowerCase().includes(q)) {
+          filteredIndices.push(i);
+        }
+      }
+
+      statusBar.textContent = filteredIndices.length
+        ? `Найдено: ${filteredIndices.length}`
+        : 'Ничего не найдено';
+
+      if (!filteredIndices.length) {
+        resultsEl.innerHTML = '<div class="empty-state">Попробуйте другой запрос</div>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const idx of filteredIndices) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.index = idx;
+        card.innerHTML = highlight(allQuestions[idx].question, query);
+        card.addEventListener('click', () => openAnswer(idx));
+        fragment.appendChild(card);
+      }
+      resultsEl.innerHTML = '';
+      resultsEl.appendChild(fragment);
+    }
+
+    function openAnswer(index) {
+      selectedIndex = index;
+      const q = allQuestions[index];
+      answerQuestion.textContent = q.question;
+      answerCorrect.textContent = q.correct || '—';
+      showScreen('answer');
+    }
+
+    function goBack() {
+      searchInput.value = '';
+      filteredIndices = [];
+      resultsEl.innerHTML = '';
+      statusBar.textContent = statusLoaded();
+      showScreen('search');
+      searchInput.focus();
+    }
+
+    searchInput.addEventListener('input', runSearch);
+    btnBack.addEventListener('click', goBack);
+
+    fetch('test.txt')
+      .then(res => {
+        if (!res.ok) throw new Error('Не удалось загрузить test.txt');
+        return res.text();
+      })
+      .then(text => {
+        allQuestions = parseQuestions(text);
+        loadingEl.style.display = 'none';
+        showScreen('search');
+        statusBar.textContent = statusLoaded();
+        searchInput.focus();
+      })
+      .catch(err => {
+        loadingEl.textContent = 'Ошибка: ' + err.message;
+      });
+  </script>
+</body>
+</html>
